@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LingoLift AI</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+      :root{--bg:#f5f7fb;--panel:#fff;--ink:#172033;--muted:#667085;--line:#d9e0ec;--primary:#2f6fed;--primary-strong:#1647aa;--soft:#e9f0ff;--good:#16855a;--warn:#a45d00;--shadow:0 18px 50px rgba(35,55,95,.13)}
+      *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Inter","Yu Gothic UI","Meiryo",system-ui,sans-serif}button,input,select,textarea{font:inherit}button{border:0;border-radius:8px;background:var(--primary);color:#fff;padding:.8rem 1rem;cursor:pointer;font-weight:700}button:hover{background:var(--primary-strong)}textarea,input,select{width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);padding:.85rem .95rem;outline:none}
+      .app-shell{display:grid;grid-template-columns:300px minmax(0,1fr);gap:1.25rem;min-height:100vh;padding:1.25rem}.sidebar{position:sticky;top:1.25rem;align-self:start;display:flex;flex-direction:column;gap:1.25rem;height:calc(100vh - 2.5rem);border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:1rem;box-shadow:var(--shadow)}.brand{display:flex;align-items:center;gap:.85rem;padding-bottom:.9rem;border-bottom:1px solid var(--line)}.brand-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:8px;background:var(--primary);color:#fff;font-size:1.35rem;font-weight:800}.brand small,.field span,.eyebrow,.hint,.streak small{color:var(--muted)}.brand strong,.brand small,.field span{display:block}.field{display:grid;gap:.55rem;font-weight:700}.ai-card{display:grid;gap:.65rem;border:1px solid var(--line);border-radius:8px;background:#fbfcff;padding:.85rem}.ai-card span,.ai-card small{color:var(--muted)}.ai-card span{display:block;margin-bottom:.2rem;font-size:.86rem}.ai-card strong{color:var(--primary-strong)}
+      .module-nav{display:grid;gap:.45rem;overflow:auto;padding-right:.1rem}.nav-button{width:100%;background:transparent;color:var(--ink);text-align:left;border:1px solid transparent}.nav-button:hover,.nav-button.active{background:var(--soft);border-color:#c9d8ff;color:var(--primary-strong)}.continue-button{margin-top:.5rem;border-color:#c9d8ff;background:#eef3fb;color:var(--primary-strong);font-weight:800}.locked-nav{opacity:.66}.locked-nav::after{content:" PRO";float:right;color:var(--primary-strong);font-size:.74rem;font-weight:900}
+      .main{display:grid;gap:1rem;min-width:0}.topbar,.quick-plan,.module-panel{border:1px solid var(--line);border-radius:8px;background:var(--panel);box-shadow:var(--shadow)}.topbar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.4rem}h1,h2,h3,p{margin-top:0}h1{margin-bottom:0;font-size:clamp(1.6rem,3vw,2.6rem);letter-spacing:0}h2{margin-bottom:0;font-size:1.45rem}h3{margin-bottom:.65rem;font-size:1rem}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-size:.78rem;font-weight:800}.streak{display:grid;place-items:center;min-width:104px;border:1px solid #c9d8ff;border-radius:8px;background:var(--soft);padding:.9rem}.streak span{font-size:2rem;font-weight:900;color:var(--primary-strong)}.quick-plan{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.2rem 1.4rem}.quick-plan span{display:block;color:var(--muted);margin-bottom:.25rem}.module-panel{display:none;padding:1.4rem}.module-panel.active{display:block}.panel-header{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.2rem}.secondary-button,.ghost-button{background:#eef3fb;color:var(--primary-strong)}.ghost-button{background:#f3f6fb;color:var(--ink)}
+      .actions,.header-actions{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center}.stats-grid,.learning-grid,.chart-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}.stats-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:1rem}.stat-card,.chart-card,.review-item,.vocab-item,.screenshot-card{border:1px solid var(--line);border-radius:8px;background:#fbfcff;padding:1rem}.stat-card span{display:block;color:var(--muted);margin-bottom:.25rem}.stat-card strong{font-size:1.6rem}.goal-box,.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}.progress-wrap{margin:1rem 0}.progress-label{display:flex;justify-content:space-between;gap:1rem;margin-bottom:.45rem}.progress-bar{height:10px;border-radius:999px;background:#e6edf8;overflow:hidden}.progress-bar span{display:block;height:100%;width:0;background:var(--primary)}.prompt-box,.reading-card,.transcript,.feedback,.chat-log{border:1px solid var(--line);border-radius:8px;background:#fbfcff;padding:1rem}.feedback{margin-top:1rem;line-height:1.65}.feedback.good{border-color:#b7e4d1;background:#effaf5;color:var(--good)}.feedback.warn{border-color:#ffd9a8;background:#fff8ed;color:var(--warn)}.feedback.empty{color:var(--muted)}.chat-log{display:grid;gap:.65rem;min-height:220px;max-height:360px;overflow:auto}.message{max-width:78%;border-radius:8px;padding:.75rem .9rem}.message.ai{background:#eef3fb}.message.user{justify-self:end;background:var(--primary);color:#fff}.chat-form{display:grid;grid-template-columns:1fr auto auto;gap:.65rem;margin-top:.8rem}.mini-chart,.fake-chart{display:flex;align-items:end;gap:.45rem;height:120px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:.8rem;margin:.7rem 0}.mini-chart span,.fake-chart span{flex:1;min-width:8px;border-radius:6px 6px 0 0;background:var(--primary)}.locked{position:relative;opacity:.58}.locked::after{content:"Pro locked";position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;background:rgba(255,255,255,.76);color:var(--primary-strong);font-weight:900}
+      @media (max-width:900px){.app-shell{grid-template-columns:1fr;padding:.8rem}.sidebar{position:static;height:auto}.module-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar,.quick-plan,.panel-header{align-items:stretch;flex-direction:column}.split,.learning-grid,.stats-grid,.goal-box,.chart-grid{grid-template-columns:1fr}.chat-form{grid-template-columns:1fr}}@media (max-width:520px){.module-nav{grid-template-columns:1fr}.topbar,.quick-plan,.module-panel,.sidebar{padding:.9rem}.message{max-width:100%}}
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">L</span>
+          <div>
+            <strong>LingoLift AI</strong>
+            <small>毎日伸びる言語学習</small>
+          </div>
+        </div>
+
+        <label class="field">
+          <span>学習言語</span>
+          <select id="languageSelect">
+            <option value="english">English</option>
+            <option value="spanish">Español</option>
+            <option value="chinese">中文</option>
+            <option value="korean">한국어</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>レベル</span>
+          <select id="levelSelect">
+            <option value="junior">Junior High / 中学英語</option>
+            <option value="beginner">Beginner</option>
+            <option value="intermediate">Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </label>
+
+        <section class="ai-card">
+          <div>
+            <span>AI接続</span>
+            <strong id="aiStatus">確認中</strong>
+          </div>
+          <input id="usePuterAi" type="checkbox" hidden>
+          <button id="testAi" class="secondary-button">AI確認</button>
+          <small>AI接続を自動で試します。接続できない場合は内蔵AIで練習できます。</small>
+        </section>
+
+        <nav class="module-nav" aria-label="学習メニュー">
+          <button class="nav-button" data-module="landing">Pro Info</button>
+          <button class="nav-button" data-module="dashboard">Dashboard</button>
+          <button class="nav-button active" data-module="writing">Writing</button>
+          <button class="nav-button" data-module="listening">Listening / Speaking</button>
+          <button class="nav-button" data-module="reading">Grammar / Vocabulary</button>
+          <button class="nav-button" data-module="dictation">Dictation</button>
+          <button class="nav-button" data-module="conversation">AI Conversation</button>
+          <button class="nav-button" data-module="micro">5-Minute Practice</button>
+          <button class="nav-button" data-module="review">Review</button>
+          <button class="nav-button" data-module="vocab">My Vocabulary</button>
+          <button class="nav-button" data-module="export">Export</button>
+          <button id="continueStudy" class="nav-button continue-button" type="button">Continue / 再開</button>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <section class="topbar">
+          <div>
+            <p class="eyebrow">Today's focus</p>
+            <h1 id="dailyTitle">英語で考え、声に出し、書く</h1>
+          </div>
+          <div class="streak">
+            <span id="streakDays">7</span>
+            <small>day streak</small>
+          </div>
+        </section>
+
+        <section class="quick-plan">
+          <div>
+            <span>今日の15分</span>
+            <strong id="dailyPlan">短文ライティング + 音読 + ディクテーション</strong>
+          </div>
+          <button id="shufflePlan" class="secondary-button">別プラン</button>
+        </section>
+
+        <section class="module-panel" id="landing">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Pro Edition</p>
+              <h2>LingoLift AI Pro</h2>
+            </div>
+            <strong class="price-tag">買い切り 2,980円</strong>
+          </div>
+          <div class="landing-hero">
+            <div>
+              <h3>無料版で試して、Pro版で本格学習</h3>
+              <p>Pro版では学習履歴、弱点分析、復習キュー、CSV/JSONバックアップ、コース進捗、AI添削補助をまとめて使えます。</p>
+              <div class="actions">
+                <button class="secondary-button" type="button" data-module-jump="writing">無料版を試す</button>
+                <button type="button" data-module-jump="export">Pro機能を見る</button>
+              </div>
+            </div>
+            <div class="screenshot-card">
+              <strong>Dashboard Preview</strong>
+              <div class="fake-chart"><span style="height:35%"></span><span style="height:70%"></span><span style="height:52%"></span><span style="height:88%"></span></div>
+              <small>学習時間、正答率、弱点、復習予定を可視化</small>
+            </div>
+          </div>
+          <div class="learning-grid">
+            <div>
+              <h3>機能一覧</h3>
+              <ul>
+                <li>学習履歴と連続学習日数</li>
+                <li>弱点分析と復習キュー</li>
+                <li>JSONバックアップ/インポート</li>
+                <li>日別・正答率・弱点推移グラフ</li>
+              </ul>
+            </div>
+            <div>
+              <h3>ダウンロード方法</h3>
+              <ul>
+                <li>販売ページでPro版ZIPを購入</li>
+                <li>ZIPを展開</li>
+                <li>Windowsはexe、Web版はindex.htmlを起動</li>
+              </ul>
+            </div>
+            <div>
+              <h3>免責</h3>
+              <ul>
+                <li>AI添削は学習補助です</li>
+                <li>Puter AI等は接続状況に依存します</li>
+                <li>学習データはブラウザ内保存です</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="module-panel" id="dashboard">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Dashboard</p>
+              <h2>学習ダッシュボード</h2>
+            </div>
+            <button id="resetTodayGoal" class="secondary-button">今日の目標を更新</button>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card"><span>今日の問題数</span><strong id="todayProblems">0</strong></div>
+            <div class="stat-card"><span>今日の正解数</span><strong id="todayCorrect">0</strong></div>
+            <div class="stat-card"><span>学習時間</span><strong id="studyTime">0分</strong></div>
+            <div class="stat-card"><span>連続学習</span><strong id="streakStat">0日</strong></div>
+          </div>
+          <div class="actions">
+            <button id="startTimer">学習開始</button>
+            <button id="pauseTimer" class="secondary-button">休憩</button>
+            <button id="stopTimer" class="ghost-button">終了</button>
+            <span id="timerStatus" class="hint">タイマー停止中</span>
+          </div>
+          <div class="goal-box">
+            <div>
+              <h3>学習目標</h3>
+              <select id="goalSelect">
+                <option value="5">1日5分</option>
+                <option value="15">1日15分</option>
+                <option value="30">1日30分</option>
+              </select>
+            </div>
+            <div>
+              <h3>目的</h3>
+              <select id="purposeSelect">
+                <option value="general">総合学習</option>
+                <option value="exam">試験対策</option>
+                <option value="travel">旅行準備</option>
+              </select>
+            </div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-label"><span>今日の達成率</span><strong id="goalProgressText">0%</strong></div>
+            <div class="progress-bar"><span id="goalProgressBar"></span></div>
+          </div>
+          <div class="chart-grid pro-only">
+            <div class="chart-card">
+              <h3>日別学習グラフ</h3>
+              <div id="dailyChart" class="mini-chart"></div>
+            </div>
+            <div class="chart-card">
+              <h3>正答率グラフ</h3>
+              <div id="accuracyChart" class="mini-chart"></div>
+            </div>
+            <div class="chart-card">
+              <h3>弱点推移</h3>
+              <div id="weaknessTrend" class="mini-chart"></div>
+            </div>
+          </div>
+          <div class="learning-grid">
+            <div>
+              <h3>今日のタスク</h3>
+              <ul id="todayTasks"></ul>
+            </div>
+            <div>
+              <h3>弱点分析</h3>
+              <div id="weaknessCards" class="weakness-list"></div>
+            </div>
+            <div>
+              <h3>コース</h3>
+              <select id="courseSelect">
+                <option value="beginner30">Beginner Day 1-30</option>
+                <option value="intermediate30">Intermediate Day 1-30</option>
+                <option value="advanced30">Advanced Day 1-30</option>
+                <option value="interview">英語面接コース</option>
+                <option value="travel">旅行英会話コース</option>
+                <option value="business">ビジネス英語コース</option>
+              </select>
+              <p id="courseTask" class="transcript"></p>
+              <div class="progress-wrap">
+                <div class="progress-label"><span>コース達成率</span><strong id="courseProgressText">0%</strong></div>
+                <div class="progress-bar"><span id="courseProgressBar"></span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="module-panel active" id="writing">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Writing</p>
+              <h2>AIライティング添削</h2>
+            </div>
+            <button class="secondary-button" data-fill-prompt="writingPrompt">お題を変更</button>
+          </div>
+          <p id="writingPrompt" class="prompt-box"></p>
+          <textarea id="writingInput" rows="8" placeholder="ここに学習中の言語で文章を書いてください。"></textarea>
+          <div class="actions">
+            <button id="reviewWriting">添削する</button>
+            <button id="clearWriting" class="ghost-button">クリア</button>
+          </div>
+          <div id="writingFeedback" class="feedback empty">文章を書くと、構成・自然さ・語彙の観点でフィードバックします。</div>
+        </section>
+
+        <section class="module-panel" id="listening">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Listening / Speaking</p>
+              <h2>聞いて、まねして、録音する</h2>
+            </div>
+            <div class="header-actions">
+              <button id="speakListening" class="secondary-button">読み上げ</button>
+              <button id="nextListening" class="secondary-button">次の文章</button>
+            </div>
+          </div>
+          <p id="listeningCounter" class="counter-line"></p>
+          <p id="listeningText" class="reading-card"></p>
+          <div class="actions">
+            <button id="startSpeech">音声入力を開始</button>
+            <button id="stopSpeech" class="ghost-button">停止</button>
+          </div>
+          <div class="split">
+            <div>
+              <h3>あなたの発話</h3>
+              <p id="speechResult" class="transcript">まだ録音されていません。</p>
+            </div>
+            <div>
+              <h3>発音・表現メモ</h3>
+              <p id="speechFeedback" class="transcript">モデル文を聞いてから、同じリズムで話してみましょう。</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="module-panel" id="reading">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Reading</p>
+              <h2>文法・単語・音読へ進む読解力</h2>
+            </div>
+            <button id="nextReading" class="secondary-button">次の教材</button>
+          </div>
+          <article class="reading-card">
+            <h3 id="readingTitle"></h3>
+            <p id="readingPassage"></p>
+          </article>
+          <div class="learning-grid">
+            <div>
+              <h3>文法ポイント</h3>
+              <ul id="grammarList"></ul>
+            </div>
+            <div>
+              <h3>単語</h3>
+              <ul id="vocabList"></ul>
+            </div>
+            <div>
+              <h3>音読ステップ</h3>
+              <ol id="readingSteps"></ol>
+            </div>
+          </div>
+        </section>
+
+        <section class="module-panel" id="dictation">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Dictation</p>
+              <h2>聞き取り強化ディクテーション</h2>
+            </div>
+            <button id="playDictation" class="secondary-button">音声再生</button>
+          </div>
+          <p class="hint">音声を聞いて、聞こえた文を入力してください。</p>
+          <textarea id="dictationInput" rows="5" placeholder="聞こえた内容を入力"></textarea>
+          <div class="actions">
+            <button id="checkDictation">答え合わせ</button>
+            <button id="newDictation" class="ghost-button">新しい問題</button>
+          </div>
+          <div id="dictationFeedback" class="feedback empty">採点結果がここに表示されます。</div>
+        </section>
+
+        <section class="module-panel" id="conversation">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">AI Conversation</p>
+              <h2>AIと英対話・多言語会話</h2>
+            </div>
+            <button id="newScenario" class="secondary-button">場面を変更</button>
+          </div>
+          <div class="mode-switch" role="group" aria-label="AI対話モード">
+            <button class="mode-button active" type="button" data-chat-mode="writing">ライティングで会話</button>
+            <button class="mode-button" type="button" data-chat-mode="speaking">スピーキングで会話</button>
+          </div>
+          <p id="scenario" class="prompt-box"></p>
+          <div id="chatLog" class="chat-log"></div>
+          <p id="conversationHint" class="hint">入力欄に書いて送信します。</p>
+          <form id="chatForm" class="chat-form">
+            <input id="chatInput" type="text" autocomplete="off" placeholder="学習中の言語で返答してください">
+            <button id="chatVoiceInput" class="secondary-button" type="button">音声で返答</button>
+            <button type="submit">送信</button>
+          </form>
+        </section>
+
+        <section class="module-panel" id="micro">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">5-Minute Practice</p>
+              <h2>隙間時間トレーニング</h2>
+            </div>
+            <button id="newMicroTask" class="secondary-button">次の1問</button>
+          </div>
+          <div class="micro-card">
+            <span id="microType"></span>
+            <h3 id="microQuestion"></h3>
+            <input id="microAnswer" type="text" placeholder="答えを入力">
+            <div class="actions">
+              <button id="checkMicro">チェック</button>
+              <button id="revealMicro" class="ghost-button">答えを見る</button>
+            </div>
+            <p id="microFeedback" class="feedback empty">短時間で1つだけ覚えます。</p>
+          </div>
+        </section>
+
+        <section class="module-panel" id="review">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Review</p>
+              <h2>復習・苦手問題</h2>
+            </div>
+            <button id="loadReview" class="secondary-button">復習を更新</button>
+          </div>
+          <div class="split">
+            <div>
+              <h3>今日の復習</h3>
+              <div id="reviewDueList" class="review-list"></div>
+            </div>
+            <div>
+              <h3>苦手問題リスト</h3>
+              <div id="weakProblemList" class="review-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="module-panel" id="vocab">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">My Vocabulary</p>
+              <h2>マイ単語帳</h2>
+            </div>
+            <button id="newVocabQuiz" class="secondary-button">単語帳から出題</button>
+          </div>
+          <div class="goal-box">
+            <input id="vocabWord" type="text" placeholder="覚えたい単語">
+            <input id="vocabExample" type="text" placeholder="例文">
+            <button id="saveVocab" type="button">保存</button>
+          </div>
+          <p id="vocabQuiz" class="feedback empty">単語を保存すると、ここから復習できます。</p>
+          <div id="myVocabList" class="review-list"></div>
+        </section>
+
+        <section class="module-panel" id="export">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Export</p>
+              <h2>学習データ出力</h2>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="exportHistory">学習履歴CSV</button>
+            <button id="exportCorrections" class="secondary-button">添削結果CSV</button>
+            <button id="exportReview" class="secondary-button">復習リストCSV</button>
+            <button id="exportBackup" class="secondary-button">JSONバックアップ</button>
+            <label class="file-button">
+              JSONインポート
+              <input id="importBackup" type="file" accept="application/json">
+            </label>
+            <button id="resetData" class="ghost-button">学習データ削除</button>
+          </div>
+          <p class="hint">データはこのブラウザのlocalStorageに保存されます。</p>
+        </section>
+      </main>
+    </div>
+
+    <script src="https://js.puter.com/v2/"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
